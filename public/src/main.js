@@ -6,24 +6,19 @@ const elements = {
   playerList: $("#player-list"), addPlayer: $("#add-player-button"),
   newGame: $("#new-game-button"), newGameDialog: $("#new-game-dialog"),
   history: $("#history-button"), historyDialog: $("#history-dialog"), historyContent: $("#history-content"),
-  gameDate: $("#game-date"), baseChips: $("#base-chips"), cashPerBuyin: $("#cash-per-buyin"),
-  currency: $("#currency"), currencyPrefix: $("#currency-prefix"), settingsRate: $("#settings-rate"),
+  baseChips: $("#base-chips"), cashPerBuyin: $("#cash-per-buyin"), settingsRate: $("#settings-rate"),
   saveStatus: $("#save-status"), playerCount: $("#player-count"), progressBadge: $("#progress-badge"),
   totalInitial: $("#total-initial"), totalFinal: $("#total-final"), totalPnl: $("#total-pnl"),
   chipBalance: $("#chip-balance"), cashBalance: $("#cash-balance"),
   copy: $("#copy-button"), share: $("#share-button"), saveHistory: $("#save-history-button"), toast: $("#toast"),
 };
 
-function localDate() {
-  const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-}
 function createId() {
   return globalThis.crypto?.randomUUID ? crypto.randomUUID() : `p-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 9)}`;
 }
 function defaultState() {
   return {
-    date: localDate(), baseChips: 1000, baseCashCents: 10000, currency: "HK$",
+    baseChips: 1000, baseCashCents: 10000,
     players: [], nextPlayerNumber: 1, history: [], currentHistoryId: null,
   };
 }
@@ -42,10 +37,9 @@ function loadState() {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
     if (!saved || !Array.isArray(saved.players)) return fallback;
     return {
-      ...fallback, ...saved,
+      ...fallback,
       baseChips: Math.max(1, number(saved.baseChips, 1000)),
       baseCashCents: Math.max(0, number(saved.baseCashCents, 10000)),
-      currency: ["HK$", "$", "NT$", "¥", "US$"].includes(saved.currency) ? saved.currency : "HK$",
       players: saved.players.map((player, index) => ({
         id: typeof player.id === "string" ? player.id : createId(),
         name: typeof player.name === "string" ? player.name : `玩家 ${index + 1}`,
@@ -65,7 +59,7 @@ let toastTimer;
 const numberFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
 
 function formatNumber(value) { return numberFormat.format(number(value)); }
-function formatMoney(cents, withSign = false, currency = state.currency) {
+function formatMoney(cents, withSign = false, currency = "HK$") {
   const rounded = Math.round(number(cents));
   const absolute = Math.abs(rounded);
   const amount = `${numberFormat.format(Math.floor(absolute / 100))}${absolute % 100 ? `.${String(absolute % 100).padStart(2, "0")}` : ""}`;
@@ -126,11 +120,8 @@ function renderPlayers() {
   elements.playerList.append(fragment);
 }
 function syncSettings() {
-  elements.gameDate.value = state.date;
   elements.baseChips.value = state.baseChips;
   elements.cashPerBuyin.value = state.baseCashCents / 100;
-  elements.currency.value = state.currency;
-  elements.currencyPrefix.textContent = state.currency;
 }
 function updateAll() {
   calculation = calculateSettlement(state);
@@ -229,12 +220,8 @@ elements.cashPerBuyin.addEventListener("change", () => {
   state.players.forEach((player) => { player.settled = false; });
   state.currentHistoryId = null; syncSettings(); commit();
 });
-elements.gameDate.addEventListener("input", () => { state.date = elements.gameDate.value; saveState(); });
-elements.currency.addEventListener("change", () => { state.currency = elements.currency.value; syncSettings(); commit(); });
-
 elements.newGame.addEventListener("click", () => elements.newGameDialog.showModal());
 $("#new-game-keep").addEventListener("click", () => {
-  state.date = localDate();
   state.players.forEach((player) => { player.initialChips = state.baseChips; player.finalChips = null; player.settled = false; });
   state.currentHistoryId = null; commit({ structure: true }); showToast("已保留玩家開新局");
 });
@@ -248,7 +235,7 @@ function saveCurrentHistory() {
   if (!calculation.canReport) return;
   const id = state.currentHistoryId || createId();
   const record = {
-    id, date: state.date, savedAt: new Date().toISOString(), currency: state.currency,
+    id, savedAt: new Date().toISOString(),
     baseChips: state.baseChips, baseCashCents: state.baseCashCents,
     totalInitialChips: calculation.totalInitialChips, totalFinalChips: calculation.totalFinalChips,
     totalPnlCents: calculation.totalPnlCents, chipDifference: calculation.chipDifference,
@@ -270,7 +257,7 @@ function renderHistory() {
   if (!state.history.length) { elements.historyContent.innerHTML = `<p class="history-empty">暫時未有歷史紀錄。</p>`; return; }
   const totals = new Map();
   state.history.forEach((record) => {
-    const currency = record.currency || state.currency;
+    const currency = record.currency || "HK$";
     (record.players || []).forEach((player) => {
       const key = `${player.name}\n${currency}`;
       const total = totals.get(key) || { name: player.name, currency, cents: 0 };
@@ -280,8 +267,8 @@ function renderHistory() {
   const leaderboard = [...totals.values()].sort((a, b) => b.cents - a.cents);
   elements.historyContent.innerHTML = `
     <div class="leaderboard"><h3>累計戰績</h3>${leaderboard.map(({ name, cents, currency }) => `<div class="leaderboard-row"><span>${escapeHtml(name)}</span><strong class="numbers ${cents > 0 ? "positive" : cents < 0 ? "negative" : ""}">${formatMoney(cents, true, currency)}</strong></div>`).join("")}</div>
-    ${state.history.map((record) => `<details class="history-card"><summary><div class="history-summary"><span><strong>${escapeHtml(record.date || "未填日期")}</strong><small>最終 ${formatNumber(historyFinalChips(record))} 籌碼 · 現金 ${formatMoney(historyPnl(record), true, record.currency || state.currency)}</small></span><span>睇明細</span></div></summary><div class="history-details">
-      ${(record.players || []).map((player) => `<div class="history-player"><span>${escapeHtml(player.name)}｜初始 ${formatNumber(player.initialChips)}｜最終 ${formatNumber(player.finalChips)}${player.settled ? "｜已搞掂" : ""}</span><strong class="numbers">${formatMoney(player.pnlCents ?? player.netCents, true, record.currency || state.currency)}</strong></div>`).join("")}
+    ${state.history.map((record, recordIndex) => `<details class="history-card"><summary><div class="history-summary"><span><strong>紀錄 ${recordIndex + 1}</strong><small>最終 ${formatNumber(historyFinalChips(record))} 籌碼 · 現金 ${formatMoney(historyPnl(record), true, record.currency || "HK$")}</small></span><span>睇明細</span></div></summary><div class="history-details">
+      ${(record.players || []).map((player) => `<div class="history-player"><span>${escapeHtml(player.name)}｜初始 ${formatNumber(player.initialChips)}｜最終 ${formatNumber(player.finalChips)}${player.settled ? "｜已搞掂" : ""}</span><strong class="numbers">${formatMoney(player.pnlCents ?? player.netCents, true, record.currency || "HK$")}</strong></div>`).join("")}
       <button class="text-button history-delete" type="button" data-history-delete="${record.id}">刪除此紀錄</button>
     </div></details>`).join("")}`;
 }
@@ -296,7 +283,7 @@ elements.historyContent.addEventListener("click", (event) => {
 
 function buildReport() {
   const lines = [
-    `【撲克結算】${state.date || "未填日期"}`,
+    "【撲克結算】",
     `兌換比例：${formatNumber(state.baseChips)} 籌碼＝${formatMoney(state.baseCashCents)}`,
     `總初始：${formatNumber(calculation.totalInitialChips)} 籌碼`,
     `總最終：${formatNumber(calculation.totalFinalChips)} 籌碼（差額 ${calculation.chipDifference > 0 ? "+" : ""}${formatNumber(calculation.chipDifference)}）`,

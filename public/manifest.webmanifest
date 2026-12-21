@@ -1,0 +1,14 @@
+{
+  "name": "撲克結算工具",
+  "short_name": "撲克結算",
+  "description": "手機撲克買入、點碼、公數及找數結算工具。",
+  "lang": "zh-HK",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f0fff0",
+  "theme_color": "#f0fff0",
+  "icons": [
+    { "src": "./icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

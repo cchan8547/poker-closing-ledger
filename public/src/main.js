@@ -1,4 +1,4 @@
-const STORAGE_KEY = "poker-ledger-calculator-v1";
+const STORAGE_KEY = "poker-ledger-calculator-v2";
 
 const elements = {
   playerList: document.querySelector("#player-list"),
@@ -40,21 +40,11 @@ function createId() {
 }
 
 function defaultState() {
-  const players = [
-    ["Herman", 2, 5750],
-    ["Wai", 0, 2380],
-    ["Benson", 4, 4600],
-    ["康", 3, 2500],
-    ["Ivan", 6, 0],
-    ["Kelvin", 0, 1100],
-    ["Wado", 2, 12000],
-    ["Hei", 4, 640],
-  ];
   return {
     date: localDate(),
     baseChips: 1000,
     cashPerBuyin: 100,
-    players: players.map(([name, addons, finalChips]) => ({ id: createId(), name, addons, finalChips })),
+    players: [],
   };
 }
 
@@ -88,7 +78,6 @@ let toastTimer;
 let lastCalculations = [];
 
 const wholeNumber = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
-const moneyNumber = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 function formatNumber(value) {
   return wholeNumber.format(value);
@@ -179,7 +168,10 @@ function renderPlayers(focusNewest = false) {
   if (!state.players.length) {
     const empty = document.createElement("li");
     empty.className = "empty-state";
-    empty.textContent = "未有任何玩家。撳上面「加玩家」開始。";
+    empty.innerHTML = `
+      <strong class="empty-title">未有任何玩家</strong>
+      <span class="empty-copy">由第一位玩家開始，再逐一填寫名稱、Add-on 次數同最終籌碼。</span>
+      <button class="button button-secondary" type="button" data-action="add-player">加第一位玩家</button>`;
     elements.playerList.append(empty);
     return;
   }
@@ -364,7 +356,7 @@ function updateAll() {
   elements.totalFinal.textContent = formatNumber(totals.finalChips);
   elements.totalInitial.textContent = `初始 ${formatNumber(totals.initialChips)}`;
   elements.totalDifference.textContent = signedNumber(totals.chipDifference);
-  elements.differenceNote.textContent = balanced ? "已平數" : "需要核對";
+  elements.differenceNote.textContent = balanced ? "已平數" : validSetup ? "需要核對" : "等待玩家";
   setTone(elements.totalDifference, totals.chipDifference, true);
 
   if (balanced) {
@@ -478,9 +470,13 @@ elements.playerList.addEventListener("focusout", (event) => {
 elements.playerList.addEventListener("click", (event) => {
   const button = event.target.closest("button[data-action]");
   if (!button) return;
+  const action = button.dataset.action;
+  if (action === "add-player") {
+    addPlayer();
+    return;
+  }
   const { index, row, player } = findPlayer(button);
   if (!player) return;
-  const action = button.dataset.action;
   if (action === "increase" || action === "decrease") {
     const change = action === "increase" ? 1 : -1;
     player.addons = Math.max(0, player.addons + change);
@@ -499,12 +495,14 @@ elements.playerList.addEventListener("click", (event) => {
   }
 });
 
-elements.addPlayer.addEventListener("click", () => {
+function addPlayer() {
   state.players.push({ id: createId(), name: `Player ${state.players.length + 1}`, addons: 0, finalChips: 0 });
   renderPlayers(true);
   updateAll();
   saveState();
-});
+}
+
+elements.addPlayer.addEventListener("click", addPlayer);
 
 elements.gameDate.addEventListener("input", () => {
   state.date = elements.gameDate.value;

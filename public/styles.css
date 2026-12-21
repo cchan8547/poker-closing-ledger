@@ -172,7 +172,11 @@ h2 { font-size: 20px; font-weight: 650; letter-spacing: -0.02em; }
 }
 .remove-player svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; }
 .remove-player:hover { background: var(--hover); color: var(--negative); }
-.empty-state { padding: 32px 0; color: var(--muted); text-align: center; }
+.empty-state { padding: 36px 16px; color: var(--muted); text-align: center; }
+li.empty-state { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.empty-state .empty-title { color: var(--ink); font-size: 18px; font-weight: 650; }
+.empty-state .empty-copy { max-width: 42ch; font-size: 14px; }
+.empty-state .button { margin-top: 4px; color: var(--ink); }
 
 .closing-section { padding: 36px 0 24px; border-top: 1px solid var(--ink); }
 .closing-heading { margin-bottom: 24px; }

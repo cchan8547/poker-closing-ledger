@@ -16,7 +16,7 @@
       Poker Ledger
     </div>
     <div class="header-actions">
-      <span class="save-status" id="save-status" role="status">已自動儲存</span>
+      <span class="save-status" id="save-status" role="status">自動儲存已開啟</span>
       <button class="button button-quiet" id="new-game-button" type="button">新一局</button>
     </div>
   </header>
@@ -28,8 +28,8 @@
         <h1 id="page-title">Poker 結算</h1>
       </div>
       <div class="balance">
-        <span class="balance-label" id="balance-label">賬面差額</span>
-        <strong class="balance-value numbers negative" id="balance-value">−HK$3</strong>
+        <span class="balance-label" id="balance-label">等待輸入</span>
+        <strong class="balance-value numbers neutral" id="balance-value">—</strong>
       </div>
     </section>
 
@@ -65,7 +65,7 @@
       <div class="section-heading">
         <div>
           <h2 id="players-title">玩家紀錄</h2>
-          <p class="section-subtitle" id="player-count">8 位玩家</p>
+          <p class="section-subtitle" id="player-count">0 位玩家</p>
         </div>
         <button class="button button-secondary" id="add-player-button" type="button">
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg>
@@ -85,7 +85,7 @@
           <h2 id="closing-title">全枱結算</h2>
           <p class="section-subtitle">輸入期間即時更新</p>
         </div>
-        <button class="button button-primary" id="copy-button" type="button">
+        <button class="button button-primary" id="copy-button" type="button" disabled>
           <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="6" y="6" width="10" height="10" rx="1"/><path d="M4 13H3V3h10v1"/></svg>
           複製結算
         </button>
@@ -94,22 +94,26 @@
       <div class="summary" aria-label="本局總計">
         <div class="metric">
           <span class="metric-label">總買入</span>
-          <strong class="metric-value numbers" id="total-buyins">29</strong>
-          <span class="metric-note numbers" id="total-invested">HK$2,900</span>
+          <strong class="metric-value numbers" id="total-buyins">0</strong>
+          <span class="metric-note numbers" id="total-invested">HK$0</span>
         </div>
         <div class="metric">
           <span class="metric-label">最終籌碼</span>
-          <strong class="metric-value numbers" id="total-final">28,970</strong>
-          <span class="metric-note numbers" id="total-initial">初始 29,000</span>
+          <strong class="metric-value numbers" id="total-final">0</strong>
+          <span class="metric-note numbers" id="total-initial">初始 0</span>
         </div>
         <div class="metric">
           <span class="metric-label">總籌碼差</span>
-          <strong class="metric-value numbers negative" id="total-difference">−30</strong>
-          <span class="metric-note" id="difference-note">仲未平數</span>
+          <strong class="metric-value numbers neutral" id="total-difference">0</strong>
+          <span class="metric-note" id="difference-note">等待玩家</span>
         </div>
       </div>
 
-      <div class="settlement" id="settlement-panel" aria-live="polite"></div>
+      <div class="settlement" id="settlement-panel" aria-live="polite">
+        <div class="settlement-overview">
+          <div class="settlement-status"><div><h3>未有任何玩家</h3><p>加返玩家，再輸入 Add-on 同最終籌碼。</p></div></div>
+        </div>
+      </div>
     </section>
   </main>
 

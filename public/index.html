@@ -32,10 +32,8 @@
     <details class="settings" id="settings">
       <summary><span>牌局設定</span><span class="settings-rate" id="settings-rate">1,000 籌碼＝HK$100</span></summary>
       <div class="settings-grid">
-        <div class="field"><label for="game-date">日期</label><input id="game-date" type="date"></div>
         <div class="field"><label for="base-chips">每人初始籌碼</label><input class="numbers" id="base-chips" type="number" min="1" step="any" inputmode="decimal"></div>
-        <div class="field"><label for="cash-per-buyin">以上籌碼值</label><div class="input-prefix"><span id="currency-prefix">HK$</span><input class="numbers" id="cash-per-buyin" type="number" min="0" step="any" inputmode="decimal"></div></div>
-        <div class="field"><label for="currency">貨幣</label><select id="currency"><option>HK$</option><option>$</option><option>NT$</option><option>¥</option><option>US$</option></select></div>
+        <div class="field"><label for="cash-per-buyin">以上籌碼值</label><div class="input-prefix"><span>HK$</span><input class="numbers" id="cash-per-buyin" type="number" min="0" step="any" inputmode="decimal"></div></div>
       </div>
       <p class="settings-note">改變初始籌碼會一次過更新目前所有玩家；個別玩家仍可在名單自行修改。</p>
     </details>

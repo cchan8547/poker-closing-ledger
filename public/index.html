@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f0fff0">
-  <meta name="description" content="手機撲克結算工具：買入、點碼、差額攤分、公數、找數清單、歷史紀錄及分享。">
+  <meta name="description" content="簡單手機撲克結算：初始籌碼、最終籌碼、實際現金盈虧及已找數清單。">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./icons/icon.svg">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -15,159 +15,66 @@
 </head>
 <body>
   <header class="topbar wrap">
-    <div class="brand">
-      <span class="grid-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
-      撲克結算
-    </div>
+    <div class="brand"><span class="grid-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>撲克結算</div>
     <div class="header-actions">
-      <span class="save-status" id="save-status" role="status">自動儲存已開啟</span>
-      <button class="button button-quiet compact" id="history-button" type="button">歷史</button>
-      <button class="button button-quiet compact" id="new-game-button" type="button">新一局</button>
+      <span class="save-status" id="save-status" role="status">已自動儲存</span>
+      <button class="text-button" id="history-button" type="button">歷史</button>
+      <button class="text-button" id="new-game-button" type="button">新一局</button>
     </div>
   </header>
 
   <main class="wrap">
     <section class="hero" aria-labelledby="page-title">
-      <div>
-        <p class="hero-label">今晚結算，一頁搞掂</p>
-        <h1 id="page-title">牌局結算</h1>
-      </div>
-      <div class="balance">
-        <span class="balance-label" id="balance-label">等待玩家</span>
-        <strong class="balance-value numbers neutral" id="balance-value">—</strong>
-      </div>
+      <div><p class="eyebrow">名單、籌碼、現金，一頁睇晒</p><h1 id="page-title">牌局結算</h1></div>
+      <span class="progress-badge" id="progress-badge">0 / 0 已填</span>
     </section>
 
-    <details class="settings" open>
-      <summary><span>每局設定</span><span class="settings-hint">買入、貨幣同取整方式</span></summary>
+    <details class="settings" id="settings">
+      <summary><span>牌局設定</span><span class="settings-rate" id="settings-rate">1,000 籌碼＝HK$100</span></summary>
       <div class="settings-grid">
-        <div class="field">
-          <label for="game-date">日期</label>
-          <input id="game-date" type="date">
-        </div>
-        <div class="field">
-          <label for="base-chips">每手買入籌碼</label>
-          <div class="input-suffix"><input class="numbers" id="base-chips" type="number" min="1" step="any" inputmode="decimal"><span>籌碼</span></div>
-          <div class="quick-settings" aria-label="常用買入籌碼">
-            <button type="button" data-base-chips="500">500</button><button type="button" data-base-chips="1000">1,000</button><button type="button" data-base-chips="2000">2,000</button>
-          </div>
-        </div>
-        <div class="field">
-          <label for="cash-per-buyin">每手買入金額</label>
-          <div class="input-prefix"><span id="currency-prefix">HK$</span><input class="numbers" id="cash-per-buyin" type="number" min="0" step="any" inputmode="decimal"></div>
-        </div>
-        <div class="field">
-          <label for="rounding-unit">結算金額取整</label>
-          <select id="rounding-unit">
-            <option value="1">精確到 $0.01</option>
-            <option value="100" selected>四捨五入到 $1（預設）</option>
-            <option value="500">取整到 $5</option>
-            <option value="1000">取整到 $10</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="currency">貨幣符號</label>
-          <select id="currency"><option>HK$</option><option>$</option><option>NT$</option><option>¥</option><option>US$</option></select>
-        </div>
+        <div class="field"><label for="game-date">日期</label><input id="game-date" type="date"></div>
+        <div class="field"><label for="base-chips">每人初始籌碼</label><input class="numbers" id="base-chips" type="number" min="1" step="any" inputmode="decimal"></div>
+        <div class="field"><label for="cash-per-buyin">以上籌碼值</label><div class="input-prefix"><span id="currency-prefix">HK$</span><input class="numbers" id="cash-per-buyin" type="number" min="0" step="any" inputmode="decimal"></div></div>
+        <div class="field"><label for="currency">貨幣</label><select id="currency"><option>HK$</option><option>$</option><option>NT$</option><option>¥</option><option>US$</option></select></div>
       </div>
-      <p class="settings-note" id="rate-note">1,000 籌碼＝HK$100；新增買入會記低當時比例。</p>
+      <p class="settings-note">改變初始籌碼會一次過更新目前所有玩家；個別玩家仍可在名單自行修改。</p>
     </details>
 
+    <section class="totals" aria-label="全場總計">
+      <div class="metric"><span>總初始籌碼</span><strong class="numbers" id="total-initial">0</strong></div>
+      <div class="metric"><span>總最終籌碼</span><strong class="numbers" id="total-final">0</strong><small id="chip-balance">未開始點碼</small></div>
+      <div class="metric"><span>總現金盈虧</span><strong class="numbers neutral" id="total-pnl">HK$0</strong><small id="cash-balance">等待玩家</small></div>
+    </section>
+
     <section class="players-section" aria-labelledby="players-title">
-      <div class="section-heading">
-        <div><h2 id="players-title">玩家同買入</h2><p class="section-subtitle" id="player-count">0 位玩家</p></div>
-        <button class="button button-secondary" id="add-player-button" type="button">＋ 加玩家</button>
-      </div>
-      <div class="quick-names" id="quick-names" aria-label="常用牌友"></div>
-      <div class="player-labels" aria-hidden="true"><span>玩家名稱</span><span>買入</span><span>最終籌碼</span><span>牌局盈虧</span><span>操作</span></div>
+      <div class="section-heading"><div><h2 id="players-title">玩家清單</h2><p id="player-count">未有任何玩家</p></div><button class="button" id="add-player-button" type="button">＋ 加玩家</button></div>
+      <div class="player-labels" aria-hidden="true"><span>玩家</span><span>初始籌碼</span><span>最終籌碼</span><span>現金盈虧</span><span>已搞掂</span><span></span></div>
       <ol class="player-list" id="player-list"></ol>
       <noscript><p class="empty-state">需要啟用 JavaScript 先可以使用結算計算機。</p></noscript>
     </section>
 
-    <details class="expenses-section" id="expenses-section">
-      <summary><span>公數／場費／外賣（選填）</span><span class="settings-hint" id="expense-total">未加公數</span></summary>
-      <form class="expense-form" id="expense-form">
-        <div class="field"><label for="expense-title">項目</label><input id="expense-title" type="text" maxlength="40" placeholder="例如：外賣飲品"></div>
-        <div class="field"><label for="expense-amount">金額</label><input class="numbers" id="expense-amount" type="number" min="0" step="any" inputmode="decimal" placeholder="0"></div>
-        <div class="field"><label for="expense-payer">邊位墊支先</label><select id="expense-payer"></select></div>
-        <div class="field"><label for="expense-split">分攤方式</label><select id="expense-split"><option value="equal">指定玩家平分</option><option value="winners">按贏錢比例分攤</option></select></div>
-        <fieldset class="participants" id="expense-participants"><legend>有份夾嘅玩家</legend><div id="participant-options"></div></fieldset>
-        <button class="button button-secondary" type="submit">加公數項目</button>
-      </form>
-      <div class="expense-list" id="expense-list"></div>
-    </details>
-
-    <section class="closing-section" id="closing-section" aria-labelledby="closing-title">
-      <div class="section-heading closing-heading">
-        <div><h2 id="closing-title">全枱結算</h2><p class="section-subtitle">輸入期間即時更新</p></div>
-        <div class="closing-actions">
-          <button class="button button-quiet" id="save-history-button" type="button" disabled>儲存此局</button>
-          <button class="button button-secondary" id="copy-button" type="button" disabled>複製文字</button>
-          <button class="button button-primary" id="share-button" type="button" disabled>一鍵分享</button>
-        </div>
-      </div>
-
-      <div class="summary" aria-label="本局總計">
-        <div class="metric"><span class="metric-label">總彩池</span><strong class="metric-value numbers" id="total-pot">HK$0</strong><span class="metric-note numbers" id="total-initial">初始 0 籌碼</span></div>
-        <div class="metric"><span class="metric-label">已點最終籌碼</span><strong class="metric-value numbers" id="total-final">0</strong><span class="metric-note" id="fill-progress">已填 0 / 0 人</span></div>
-        <div class="metric"><span class="metric-label">總籌碼差</span><strong class="metric-value numbers neutral" id="total-difference">0</strong><span class="metric-note" id="difference-note">等待玩家</span></div>
-      </div>
-      <div class="table-remaining" id="table-remaining" hidden></div>
-      <div class="settlement" id="settlement-panel" aria-live="polite"></div>
-    </section>
+    <div class="report-actions" aria-label="結算操作">
+      <button class="text-button" id="save-history-button" type="button" disabled>儲存此局</button>
+      <button class="text-button" id="copy-button" type="button" disabled>複製結果</button>
+      <button class="button" id="share-button" type="button" disabled>分享結果</button>
+    </div>
   </main>
 
-  <footer class="wrap"><span>資料會自動保存喺呢部裝置</span><span class="numbers" id="footer-rate">1,000 籌碼＝HK$100</span></footer>
-
-  <nav class="sticky-summary" aria-label="手機結算摘要">
-    <span><small>總彩池</small><strong class="numbers" id="sticky-pot">HK$0</strong></span>
-    <span><small>點碼進度</small><strong class="numbers" id="sticky-progress">0 / 0</strong></span>
-    <a class="button button-primary" href="#closing-section">去結算</a>
-  </nav>
+  <footer class="wrap">資料只會自動保存喺呢部裝置</footer>
 
   <dialog class="dialog" id="new-game-dialog" aria-labelledby="new-game-title">
     <form method="dialog">
-      <h2 id="new-game-title">開新一局</h2><p>揀保留現有玩家，定係完全清空。歷史紀錄同常用牌友會保留。</p>
+      <h2 id="new-game-title">開新一局</h2><p>歷史紀錄會保留。你可以只清空今局數字，或者連玩家名單都清空。</p>
       <div class="dialog-stack">
-        <button class="button button-primary" id="new-game-keep" value="keep" type="submit">保留現有玩家開新局</button>
-        <button class="button button-secondary" id="new-game-clear" value="clear" type="submit">完全清空重設</button>
-        <button class="button button-quiet" value="cancel" type="submit">取消</button>
+        <button class="button" id="new-game-keep" value="keep" type="submit">保留玩家，清空數字</button>
+        <button class="button secondary" id="new-game-clear" value="clear" type="submit">完全清空</button>
+        <button class="text-button" value="cancel" type="submit">取消</button>
       </div>
-    </form>
-  </dialog>
-
-  <dialog class="dialog" id="settings-dialog" aria-labelledby="settings-dialog-title">
-    <form method="dialog">
-      <h2 id="settings-dialog-title">買入設定有變</h2><p>場上已經有買入紀錄。新比例要點樣套用？</p>
-      <div class="dialog-stack">
-        <button class="button button-primary" id="settings-future" value="future" type="submit">只用於之後新增嘅買入</button>
-        <button class="button button-secondary" id="settings-recalculate" value="recalculate" type="submit">同步重算全場所有買入</button>
-        <button class="button button-quiet" id="settings-cancel" value="cancel" type="submit">取消修改</button>
-      </div>
-    </form>
-  </dialog>
-
-  <dialog class="dialog" id="custom-buyin-dialog" aria-labelledby="custom-buyin-title">
-    <form method="dialog">
-      <h2 id="custom-buyin-title">自訂買入</h2><p id="custom-buyin-player">輸入實際籌碼或金額，兩個數值會分開記錄。</p>
-      <div class="field"><label for="custom-chips">買入籌碼</label><input class="numbers" id="custom-chips" type="number" min="0" step="any" inputmode="decimal" placeholder="例如 750"></div>
-      <div class="field"><label for="custom-cash">買入金額</label><div class="input-prefix"><span class="custom-currency">HK$</span><input class="numbers" id="custom-cash" type="number" min="0" step="any" inputmode="decimal" placeholder="例如 50"></div></div>
-      <div class="dialog-actions"><button class="button button-quiet" value="cancel" type="submit">取消</button><button class="button button-primary" id="confirm-custom-buyin" value="confirm" type="submit">加入買入</button></div>
-    </form>
-  </dialog>
-
-  <dialog class="dialog chip-dialog" id="chip-dialog" aria-labelledby="chip-dialog-title">
-    <form method="dialog">
-      <h2 id="chip-dialog-title">點碼計數機</h2><p id="chip-dialog-player"></p>
-      <div class="denom-editor"><label for="chip-denoms">面額（用逗號分隔）</label><div><input class="numbers" id="chip-denoms" type="text" inputmode="text"><button class="button button-quiet" id="update-denoms" type="button">更新</button></div></div>
-      <div class="chip-counts" id="chip-counts"></div>
-      <div class="chip-total">總籌碼 <strong class="numbers" id="chip-total">0</strong></div>
-      <div class="dialog-actions"><button class="button button-quiet" value="cancel" type="submit">取消</button><button class="button button-primary" id="confirm-chips" value="confirm" type="submit">確認填入</button></div>
     </form>
   </dialog>
 
   <dialog class="dialog history-dialog" id="history-dialog" aria-labelledby="history-title">
-    <form method="dialog"><div class="dialog-heading"><h2 id="history-title">歷史紀錄</h2><button class="button button-quiet" value="cancel" type="submit">關閉</button></div></form>
+    <form method="dialog"><div class="dialog-heading"><h2 id="history-title">歷史紀錄</h2><button class="text-button" value="cancel" type="submit">關閉</button></div></form>
     <div id="history-content"></div>
   </dialog>
 

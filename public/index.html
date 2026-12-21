@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="zh-HK">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f0fff0">
+  <meta name="description" content="Poker 遊戲結算紀錄：買入、初始籌碼、最終籌碼及現金盈虧。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23f0fff0'/%3E%3Cg fill='%233c403c'%3E%3Cpath d='M14 14h10v10H14zm13 0h10v10H27zm13 0h10v10H40zM14 27h10v10H14zm13 0h10v10H27zm13 0h10v10H40zM14 40h10v10H14zm13 0h10v10H27zm13 0h10v10H40z'/%3E%3C/g%3E%3C/svg%3E">
+  <title>Poker 結算紀錄</title>
+  <style>
+    :root {
+      --p-honeydew: oklch(0.991 0.034 139);
+      --p-charcoal: oklch(0.35 0.012 140);
+      --p-sage: oklch(0.90 0.035 140);
+      --p-coral: oklch(0.50 0.12 28);
+      --p-green: oklch(0.43 0.085 150);
+      --surface: var(--p-honeydew);
+      --ink: var(--p-charcoal);
+      --muted: oklch(0.46 0.018 140);
+      --line: oklch(0.76 0.035 140);
+      --hover: var(--p-sage);
+      --positive: var(--p-green);
+      --negative: var(--p-coral);
+      --font-ui: "Avenir Next", Avenir, "PingFang HK", "PingFang TC", "Noto Sans CJK TC", "Microsoft JhengHei", sans-serif;
+      --font-number: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { color-scheme: light; }
+    body {
+      min-height: 100dvh;
+      background: var(--surface);
+      color: var(--ink);
+      font: 16px/1.6 var(--font-ui);
+      -webkit-font-smoothing: antialiased;
+    }
+    ::selection { background: var(--hover); }
+    .wrap { width: min(100% - 40px, 1040px); margin-inline: auto; }
+    .numbers { font-family: var(--font-number); font-variant-numeric: tabular-nums lining-nums; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
+
+    .topbar {
+      min-height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 650; letter-spacing: -0.02em; }
+    .grid-mark { display: grid; grid-template-columns: repeat(3, 5px); gap: 3px; flex: none; }
+    .grid-mark i { width: 5px; height: 5px; background: var(--ink); }
+    .session { color: var(--muted); font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; }
+
+    .hero {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 56px 0 40px;
+    }
+    .hero-label { color: var(--muted); font-size: 14px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
+    h1 { margin-top: 4px; font-size: clamp(44px, 7vw, 80px); font-weight: 450; line-height: 1.08; letter-spacing: -0.055em; }
+    .balance { text-align: right; padding-bottom: 6px; }
+    .balance-label { display: block; color: var(--muted); font-size: 13px; }
+    .balance-value { display: block; margin-top: 2px; color: var(--negative); font-size: clamp(28px, 4vw, 40px); font-weight: 650; line-height: 1.2; }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-block: 1px solid var(--ink);
+    }
+    .metric { padding: 22px 24px 22px 0; }
+    .metric + .metric { border-left: 1px solid var(--line); padding-left: 24px; }
+    .metric-label { display: block; color: var(--muted); font-size: 13px; }
+    .metric-value { display: block; margin-top: 4px; font-size: clamp(21px, 3vw, 30px); font-weight: 600; line-height: 1.3; }
+    .metric-note { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+
+    .ledger-section { padding: 40px 0 24px; }
+    .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+    h2 { font-size: 18px; font-weight: 650; letter-spacing: -0.02em; }
+    .rate { color: var(--muted); font-size: 13px; }
+
+    table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    thead { border-bottom: 1px solid var(--ink); }
+    thead tr, tbody tr, tfoot tr {
+      display: grid;
+      grid-template-columns: minmax(112px, 1.35fr) 0.65fr 1fr 1fr 1fr 1.15fr;
+      align-items: center;
+      column-gap: 12px;
+    }
+    th, td { min-width: 0; text-align: right; }
+    th { padding: 12px 0; color: var(--muted); font-size: 12px; font-weight: 600; }
+    th:first-child, td:first-child { text-align: left; }
+    tbody { border-bottom: 1px solid var(--ink); }
+    tbody tr { min-height: 58px; border-top: 1px solid var(--line); transition: background-color 160ms ease-out; }
+    tbody tr:first-child { border-top: 0; }
+    tbody tr:hover { background: var(--hover); }
+    td { padding: 15px 0; font-size: 15px; }
+    td:not(:first-child) { font-family: var(--font-number); font-variant-numeric: tabular-nums lining-nums; }
+    td:first-child { font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
+    td:last-child { font-weight: 700; }
+    .positive { color: var(--positive); }
+    .negative { color: var(--negative); }
+    tfoot { border-bottom: 1px solid var(--ink); }
+    tfoot tr { min-height: 66px; }
+    tfoot td { font-weight: 700; }
+
+    .note {
+      display: grid;
+      grid-template-columns: 20px 1fr;
+      gap: 12px;
+      max-width: 72ch;
+      margin-top: 24px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+    .note-mark { color: var(--ink); font-family: var(--font-number); }
+    footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      margin-top: 48px;
+      padding: 24px 0 32px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .wrap { width: min(100% - 32px, 1040px); }
+      .topbar { min-height: 64px; }
+      .session { font-size: 11px; }
+      .hero { align-items: start; padding: 36px 0 28px; }
+      h1 { font-size: 46px; }
+      .hero-label { font-size: 12px; }
+      .balance { padding-top: 23px; padding-bottom: 0; flex: none; }
+      .balance-label { font-size: 11px; }
+      .balance-value { font-size: 25px; }
+      .metric { padding: 16px 10px 16px 0; }
+      .metric + .metric { padding-left: 12px; }
+      .metric-label { font-size: 11px; }
+      .metric-value { font-size: 19px; }
+      .metric-note { font-size: 10px; }
+      .ledger-section { padding-top: 32px; }
+      .section-heading { align-items: start; flex-direction: column; gap: 2px; }
+      .rate { font-size: 12px; }
+      thead {
+        position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+        overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+      }
+      tbody tr, tfoot tr {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-rows: auto auto;
+        column-gap: 8px;
+        row-gap: 12px;
+        padding: 18px 0;
+      }
+      td { padding: 0; font-size: 13px; }
+      td::before { display: block; margin-bottom: 2px; color: var(--muted); font: 10px/1.4 var(--font-ui); content: attr(data-label); }
+      td:first-child { grid-column: 1 / 4; grid-row: 1; font-size: 18px; }
+      td:first-child::before { display: none; }
+      td:nth-child(2) { grid-column: 1; grid-row: 2; }
+      td:nth-child(3) { grid-column: 2; grid-row: 2; }
+      td:nth-child(4) { grid-column: 3; grid-row: 2; }
+      td:nth-child(5) { grid-column: 4; grid-row: 2; }
+      td:nth-child(6) { grid-column: 4; grid-row: 1; font-size: 17px; }
+      td:nth-child(6)::before { display: none; }
+      tfoot tr { min-height: 0; }
+      tfoot td:first-child { font-size: 16px; }
+      footer { margin-top: 36px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar wrap">
+    <div class="brand">
+      <span class="grid-mark" aria-hidden="true">
+        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      </span>
+      Poker Ledger
+    </div>
+    <span class="session">8 Players · 29 Buy-ins</span>
+  </header>
+
+  <main class="wrap">
+    <section class="hero" aria-labelledby="page-title">
+      <div>
+        <p class="hero-label">Closing record</p>
+        <h1 id="page-title">結算紀錄</h1>
+      </div>
+      <div class="balance">
+        <span class="balance-label">賬面差額</span>
+        <strong class="balance-value numbers">−HK$3</strong>
+      </div>
+    </section>
+
+    <section class="summary" aria-label="本局摘要">
+      <div class="metric">
+        <span class="metric-label">總買入</span>
+        <strong class="metric-value numbers">29 <span class="sr-only">次</span></strong>
+        <span class="metric-note numbers">HK$2,900</span>
+      </div>
+      <div class="metric">
+        <span class="metric-label">最終籌碼</span>
+        <strong class="metric-value numbers">28,970</strong>
+        <span class="metric-note numbers">價值 HK$2,897</span>
+      </div>
+      <div class="metric">
+        <span class="metric-label">總籌碼差</span>
+        <strong class="metric-value numbers negative">−30</strong>
+        <span class="metric-note">原紀錄未平數</span>
+      </div>
+    </section>
+
+    <section class="ledger-section" aria-labelledby="ledger-title">
+      <div class="section-heading">
+        <h2 id="ledger-title">玩家結算</h2>
+        <p class="rate numbers">1,000 籌碼＝HK$100</p>
+      </div>
+
+      <table>
+        <caption class="sr-only">八位玩家的買入次數、初始籌碼、最終籌碼、籌碼盈虧及現金盈虧</caption>
+        <thead>
+          <tr>
+            <th scope="col">玩家</th>
+            <th scope="col">買入次數</th>
+            <th scope="col">初始籌碼</th>
+            <th scope="col">最終籌碼</th>
+            <th scope="col">籌碼盈虧</th>
+            <th scope="col">現金盈虧</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Herman</td><td data-label="買入">3</td><td data-label="初始">3,000</td><td data-label="最終">5,750</td><td data-label="籌碼" class="positive">+2,750</td><td class="positive">+HK$275</td>
+          </tr>
+          <tr>
+            <td>Wai</td><td data-label="買入">1</td><td data-label="初始">1,000</td><td data-label="最終">2,380</td><td data-label="籌碼" class="positive">+1,380</td><td class="positive">+HK$138</td>
+          </tr>
+          <tr>
+            <td>Benson</td><td data-label="買入">5</td><td data-label="初始">5,000</td><td data-label="最終">4,600</td><td data-label="籌碼" class="negative">−400</td><td class="negative">−HK$40</td>
+          </tr>
+          <tr>
+            <td>康</td><td data-label="買入">4</td><td data-label="初始">4,000</td><td data-label="最終">2,500</td><td data-label="籌碼" class="negative">−1,500</td><td class="negative">−HK$150</td>
+          </tr>
+          <tr>
+            <td>Ivan</td><td data-label="買入">7</td><td data-label="初始">7,000</td><td data-label="最終">0</td><td data-label="籌碼" class="negative">−7,000</td><td class="negative">−HK$700</td>
+          </tr>
+          <tr>
+            <td>Kelvin</td><td data-label="買入">1</td><td data-label="初始">1,000</td><td data-label="最終">1,100</td><td data-label="籌碼" class="positive">+100</td><td class="positive">+HK$10</td>
+          </tr>
+          <tr>
+            <td>Wado</td><td data-label="買入">3</td><td data-label="初始">3,000</td><td data-label="最終">12,000</td><td data-label="籌碼" class="positive">+9,000</td><td class="positive">+HK$900</td>
+          </tr>
+          <tr>
+            <td>Hei</td><td data-label="買入">5</td><td data-label="初始">5,000</td><td data-label="最終">640</td><td data-label="籌碼" class="negative">−4,360</td><td class="negative">−HK$436</td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr>
+            <td>合計</td><td data-label="買入">29</td><td data-label="初始">29,000</td><td data-label="最終">28,970</td><td data-label="籌碼" class="negative">−30</td><td class="negative">−HK$3</td>
+          </tr>
+        </tfoot>
+      </table>
+
+      <p class="note">
+        <span class="note-mark" aria-hidden="true">*</span>
+        <span>總最終籌碼比總初始籌碼少 30，按 10:1 換算即少了 HK$3。以上數字全部按原紀錄列出，呢 HK$3 差額需要另行核對。</span>
+      </p>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <span>Poker Ledger</span>
+    <span class="numbers">Chips ÷ 10 = HKD</span>
+  </footer>
+</body>
+</html>

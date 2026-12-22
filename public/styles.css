@@ -62,35 +62,39 @@ h1 { margin-top: 4px; font-size: clamp(42px, 7vw, 68px); font-weight: 450; line-
 .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
 h2 { font-size: 20px; font-weight: 650; letter-spacing: -0.02em; }
 .section-heading p { color: var(--muted); font-size: 12px; }
-.player-labels, .player-row, .totals-row { display: grid; grid-template-columns: minmax(140px, 1.4fr) minmax(110px, 1fr) minmax(110px, 1fr) minmax(95px, 0.85fr) minmax(115px, 1fr) 72px 44px; gap: 14px; align-items: center; }
-.player-labels { padding: 0 0 7px; border-bottom: 1px solid var(--ink); color: var(--muted); font-size: 11px; }
+.ledger-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.ledger-table { min-width: 720px; }
+.player-labels, .player-row, .totals-row { display: grid; grid-template-columns: minmax(130px, 1.3fr) minmax(105px, 1fr) minmax(105px, 1fr) minmax(90px, 0.85fr) minmax(115px, 1fr) 56px 36px; gap: 10px; align-items: center; }
+.player-labels { padding: 7px 8px; border-bottom: 1px solid var(--ink); background: var(--input); color: var(--muted); font-size: 11px; font-weight: 600; }
 .player-labels span:nth-child(2), .player-labels span:nth-child(3), .player-labels span:nth-child(4), .player-labels span:nth-child(5) { text-align: right; }
 .player-labels span:nth-child(6) { text-align: center; }
 .player-list { list-style: none; border-bottom: 1px solid var(--ink); }
-.player-row { grid-template-areas: "name start final chip-pnl pnl done remove"; min-height: 76px; border-top: 1px solid var(--line); padding: 12px 0; }
+.player-row { grid-template-areas: "name start final chip-pnl pnl done remove"; min-height: 48px; border-top: 1px solid var(--line); padding: 6px 8px; transition: background 120ms ease; }
+.player-row:hover { background: oklch(0.96 0.025 139); }
 .player-row:first-child { border-top: 0; }
 .player-name { grid-area: name; min-width: 0; }
 .name-input { font-weight: 650; }
+.player-row input[type="text"], .player-row input[type="number"] { min-height: 36px; padding: 6px 9px; font-size: 14px; }
 .initial-field { grid-area: start; } .final-field { grid-area: final; }
 .initial-field, .final-field { min-width: 0; }
 .initial-field label, .final-field label { display: none; color: var(--muted); font-size: 11px; }
 .initial-input, .final-input { text-align: right; font-family: var(--font-number); }
 .final-input::placeholder { color: var(--muted); text-align: right; }
-.player-chip-pnl { grid-area: chip-pnl; min-width: 0; text-align: right; font: 650 15px/1.4 var(--font-number); overflow-wrap: anywhere; }
-.player-pnl { grid-area: pnl; min-width: 0; text-align: right; font: 650 15px/1.4 var(--font-number); overflow-wrap: anywhere; }
-.settled-check { grid-area: done; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; color: var(--muted); font-size: 11px; cursor: pointer; }
-.settled-check input { width: 20px; min-height: 20px; accent-color: var(--ink); }
+.player-chip-pnl { grid-area: chip-pnl; min-width: 0; text-align: right; font: 650 14px/1.4 var(--font-number); overflow-wrap: anywhere; }
+.player-pnl { grid-area: pnl; min-width: 0; text-align: right; font: 650 14px/1.4 var(--font-number); overflow-wrap: anywhere; }
+.settled-check { grid-area: done; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; color: var(--muted); font-size: 11px; cursor: pointer; }
+.settled-check input { width: 18px; min-height: 18px; accent-color: var(--ink); }
 .settled-check span { display: none; }
-.remove-player { grid-area: remove; width: 40px; min-height: 40px; border: 0; border-radius: 3px; background: transparent; color: var(--muted); font-size: 22px; }
+.remove-player { grid-area: remove; width: 32px; min-height: 32px; border: 0; border-radius: 3px; background: transparent; color: var(--muted); font-size: 18px; }
 .remove-player:hover { background: var(--hover); color: var(--negative); }
 .player-row.settled .name-input { color: var(--muted); text-decoration: line-through; }
 .player-row.settled .player-chip-pnl, .player-row.settled .player-pnl, .player-row.settled .initial-input, .player-row.settled .final-input { color: var(--muted); }
-.totals-row { min-height: 54px; padding: 14px 0; border-bottom: 1px solid var(--ink); font-size: 14px; }
+.totals-row { min-height: 46px; padding: 10px 8px; border-bottom: 1px solid var(--ink); background: var(--input); font-size: 14px; }
 .totals-label { grid-column: 1; font-weight: 650; }
-.totals-chip-pnl { grid-column: 4; text-align: right; font: 650 15px/1.4 var(--font-number); }
-.totals-cash { grid-column: 5; display: flex; align-items: baseline; justify-content: flex-end; gap: 10px; white-space: nowrap; }
-.totals-cash-label { color: var(--muted); font-size: 13px; font-weight: 600; }
-.totals-cash strong { font: 650 16px/1.4 var(--font-number); }
+.totals-chip-pnl { grid-column: 4; text-align: right; font: 650 14px/1.4 var(--font-number); }
+.totals-cash { grid-column: 5; display: flex; align-items: baseline; justify-content: flex-end; gap: 8px; white-space: nowrap; }
+.totals-cash-label { color: var(--muted); font-size: 12px; font-weight: 600; }
+.totals-cash strong { font: 650 15px/1.4 var(--font-number); }
 .empty-state { padding: 34px 16px; color: var(--muted); text-align: center; }
 li.empty-state { display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .empty-state strong { color: var(--ink); font-size: 17px; }
@@ -132,17 +136,6 @@ footer { padding: 20px 0 28px; border-top: 1px solid var(--line); color: var(--m
   .settings-rate { font-size: 11px; }
   .settings-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .settings-note { font-size: 11px; }
-  .player-labels { display: none; }
-  .player-row { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-areas: "done name name name name remove" "start start start final final final" "chip-pnl chip-pnl chip-pnl pnl pnl pnl"; gap: 10px 8px; padding: 16px 0; }
-  .player-name { align-self: center; }
-  .settled-check { align-self: center; }
-  .settled-check span { display: none; }
-  .initial-field label, .final-field label { display: block; margin-bottom: 4px; }
-  .player-chip-pnl, .player-pnl { align-self: end; padding-bottom: 4px; font-size: 15px; }
-  .player-chip-pnl::before { content: "籌碼盈虧"; display: block; margin-bottom: 4px; color: var(--muted); font: 11px/1.2 var(--font-ui); }
-  .player-pnl::before { content: "現金盈虧"; display: block; margin-bottom: 4px; color: var(--muted); font: 11px/1.2 var(--font-ui); }
-  .totals-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; }
-  .totals-chip-pnl { margin-right: auto; }
   .report-actions { flex-wrap: wrap; }
   .report-actions #save-history-button { margin-right: 0; }
   .report-actions #share-button { margin-left: auto; }

@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23f0fff0'/%3E%3Cg fill='%233c403c'%3E%3Cpath d='M14 14h10v10H14zm13 0h10v10H27zm13 0h10v10H40zM14 27h10v10H14zm13 0h10v10H27zm13 0h10v10H40zM14 40h10v10H14zm13 0h10v10H27zm13 0h10v10H40z'/%3E%3C/g%3E%3C/svg%3E">
   <title>撲克結算工具</title>
-  <link rel="stylesheet" href="./styles.css?v=6">
+  <link rel="stylesheet" href="./styles.css?v=7">
 </head>
 <body>
   <header class="topbar wrap">
@@ -40,12 +40,16 @@
 
     <section class="players-section" aria-labelledby="players-title">
       <div class="section-heading"><div><h2 id="players-title">玩家清單</h2><p id="player-count">未有任何玩家</p></div><button class="button" id="add-player-button" type="button">＋ 加玩家</button></div>
-      <div class="player-labels" aria-hidden="true"><span>玩家</span><span>初始籌碼</span><span>最終籌碼</span><span>籌碼盈虧</span><span>現金盈虧</span><span>已搞掂</span><span></span></div>
-      <ol class="player-list" id="player-list"></ol>
-      <div class="totals-row" aria-label="全場總計">
-        <span class="totals-label">總籌碼盈虧</span>
-        <strong class="totals-chip-pnl numbers neutral" id="total-chip-pnl">0</strong>
-        <div class="totals-cash"><span class="totals-cash-label">總現金盈虧</span><strong class="numbers neutral" id="total-pnl">HK$0</strong></div>
+      <div class="ledger-scroll">
+        <div class="ledger-table">
+          <div class="player-labels" aria-hidden="true"><span>玩家</span><span>初始籌碼</span><span>最終籌碼</span><span>籌碼盈虧</span><span>現金盈虧</span><span>已搞掂</span><span></span></div>
+          <ol class="player-list" id="player-list"></ol>
+          <div class="totals-row" aria-label="全場總計">
+            <span class="totals-label">總籌碼盈虧</span>
+            <strong class="totals-chip-pnl numbers neutral" id="total-chip-pnl">0</strong>
+            <div class="totals-cash"><span class="totals-cash-label">總現金盈虧</span><strong class="numbers neutral" id="total-pnl">HK$0</strong></div>
+          </div>
+        </div>
       </div>
       <noscript><p class="empty-state">需要啟用 JavaScript 先可以使用結算計算機。</p></noscript>
     </section>
@@ -76,6 +80,6 @@
   </dialog>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="./src/main.js?v=6"></script>
+  <script type="module" src="./src/main.js?v=7"></script>
 </body>
 </html>

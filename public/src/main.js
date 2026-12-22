@@ -1,4 +1,4 @@
-import { calculateSettlement } from "./core.mjs?v=6";
+import { calculateSettlement } from "./core.mjs?v=7";
 
 const STORAGE_KEY = "poker-ledger-calculator-v3";
 const $ = (selector) => document.querySelector(selector);

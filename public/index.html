@@ -3,39 +3,43 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f0fff0">
+  <meta name="theme-color" content="#f8fafc">
   <meta name="description" content="簡單手機撲克結算：初始籌碼、最終籌碼、實際現金盈虧及已找數清單。">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./icons/icon.svg">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23f0fff0'/%3E%3Cg fill='%233c403c'%3E%3Cpath d='M14 14h10v10H14zm13 0h10v10H27zm13 0h10v10H40zM14 27h10v10H14zm13 0h10v10H27zm13 0h10v10H40zM14 40h10v10H14zm13 0h10v10H27zm13 0h10v10H40z'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Cg fill='%23ffffff'%3E%3Crect x='14' y='14' width='9' height='9' rx='2'/%3E%3Crect x='27.5' y='14' width='9' height='9' rx='2'/%3E%3Crect x='41' y='14' width='9' height='9' rx='2'/%3E%3Crect x='14' y='27.5' width='9' height='9' rx='2'/%3E%3Crect x='27.5' y='27.5' width='9' height='9' rx='2'/%3E%3Crect x='41' y='27.5' width='9' height='9' rx='2'/%3E%3Crect x='14' y='41' width='9' height='9' rx='2'/%3E%3Crect x='27.5' y='41' width='9' height='9' rx='2'/%3E%3Crect x='41' y='41' width='9' height='9' rx='2'/%3E%3C/g%3E%3C/svg%3E">
   <title>撲克結算工具</title>
-  <link rel="stylesheet" href="./styles.css?v=8">
+  <link rel="stylesheet" href="./styles.css?v=9">
 </head>
 <body>
-  <header class="topbar wrap">
-    <div class="brand"><span class="grid-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>撲克結算</div>
-    <div class="header-actions">
-      <span class="save-status" id="save-status" role="status">已自動儲存</span>
-      <button class="text-button" id="history-button" type="button">歷史</button>
-      <button class="text-button" id="new-game-button" type="button">新一局</button>
-    </div>
-  </header>
+  <div class="topbar-shell">
+    <header class="topbar wrap">
+      <div class="brand"><span class="brand-badge" aria-hidden="true"><span class="grid-mark"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></span>撲克結算</div>
+      <div class="header-actions">
+        <span class="save-status" id="save-status" role="status">已自動儲存</span>
+        <button class="text-button" id="history-button" type="button">歷史</button>
+        <button class="text-button" id="new-game-button" type="button">新一局</button>
+      </div>
+    </header>
+  </div>
 
   <main class="wrap">
     <section class="hero" aria-labelledby="page-title">
-      <div><p class="eyebrow">名單、籌碼、現金，一頁睇晒</p><h1 id="page-title">牌局結算</h1></div>
+      <div><p class="eyebrow">名單 · 籌碼 · 現金，一頁睇晒</p><h1 id="page-title">牌局結算</h1></div>
       <span class="progress-badge" id="progress-badge">0 / 0 已填</span>
     </section>
 
     <details class="settings" id="settings">
       <summary><span>牌局設定</span><span class="settings-rate" id="settings-rate">1,000 籌碼＝HK$100</span></summary>
-      <div class="settings-grid">
-        <div class="field"><label for="base-chips">每人初始籌碼</label><input class="numbers" id="base-chips" type="number" min="1" step="any" inputmode="decimal"></div>
-        <div class="field"><label for="cash-per-buyin">以上籌碼值</label><div class="input-prefix"><span>HK$</span><input class="numbers" id="cash-per-buyin" type="number" min="0" step="any" inputmode="decimal"></div></div>
+      <div class="settings-body">
+        <div class="settings-grid">
+          <div class="field"><label for="base-chips">每人初始籌碼</label><input class="numbers" id="base-chips" type="number" min="1" step="any" inputmode="decimal"></div>
+          <div class="field"><label for="cash-per-buyin">以上籌碼值</label><div class="input-prefix"><span>HK$</span><input class="numbers" id="cash-per-buyin" type="number" min="0" step="any" inputmode="decimal"></div></div>
+        </div>
+        <p class="settings-note">改變初始籌碼會一次過更新目前所有玩家；個別玩家仍可在名單自行修改。</p>
       </div>
-      <p class="settings-note">改變初始籌碼會一次過更新目前所有玩家；個別玩家仍可在名單自行修改。</p>
     </details>
 
     <section class="players-section" aria-labelledby="players-title">
@@ -55,8 +59,8 @@
     </section>
 
     <div class="report-actions" aria-label="結算操作">
-      <button class="text-button" id="save-history-button" type="button" disabled>儲存此局</button>
-      <button class="text-button" id="copy-button" type="button" disabled>複製結果</button>
+      <button class="button secondary" id="save-history-button" type="button" disabled>儲存此局</button>
+      <button class="button secondary" id="copy-button" type="button" disabled>複製結果</button>
       <button class="button" id="share-button" type="button" disabled>分享結果</button>
     </div>
   </main>
@@ -80,6 +84,6 @@
   </dialog>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="./src/main.js?v=8"></script>
+  <script type="module" src="./src/main.js?v=9"></script>
 </body>
 </html>

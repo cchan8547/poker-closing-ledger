@@ -53,6 +53,7 @@ export function calculateSettlement(state) {
       duplicate: names[index].duplicate,
       initialChips,
       finalChips,
+      chipPnl: finalChips === null ? null : finalChips - initialChips,
       rawPnlCents,
       pnlCents: finalChips === null ? null : Math.round(rawPnlCents),
       settled: Boolean(player.settled),
@@ -68,12 +69,14 @@ export function calculateSettlement(state) {
     rows.forEach((row, index) => { row.pnlCents = rounded[index]; });
   }
   const totalPnlCents = filledRows.reduce((total, row) => total + row.pnlCents, 0);
+  const totalChipPnl = filledRows.reduce((total, row) => total + row.chipPnl, 0);
   return {
     rows,
     allFilled,
     filledCount: filledRows.length,
     totalInitialChips,
     totalFinalChips,
+    totalChipPnl,
     totalPnlCents,
     chipDifference: allFilled ? totalFinalChips - totalInitialChips : null,
     canReport: allFilled && baseChips > 0,

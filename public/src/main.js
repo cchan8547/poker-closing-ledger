@@ -1,4 +1,4 @@
-import { calculateSettlement } from "./core.mjs";
+import { calculateSettlement } from "./core.mjs?v=6";
 
 const STORAGE_KEY = "poker-ledger-calculator-v3";
 const $ = (selector) => document.querySelector(selector);
@@ -8,8 +8,7 @@ const elements = {
   history: $("#history-button"), historyDialog: $("#history-dialog"), historyContent: $("#history-content"),
   baseChips: $("#base-chips"), cashPerBuyin: $("#cash-per-buyin"), settingsRate: $("#settings-rate"),
   saveStatus: $("#save-status"), playerCount: $("#player-count"), progressBadge: $("#progress-badge"),
-  totalInitial: $("#total-initial"), totalFinal: $("#total-final"), totalPnl: $("#total-pnl"),
-  chipBalance: $("#chip-balance"), cashBalance: $("#cash-balance"),
+  totalChipPnl: $("#total-chip-pnl"), totalPnl: $("#total-pnl"),
   copy: $("#copy-button"), share: $("#share-button"), saveHistory: $("#save-history-button"), toast: $("#toast"),
 };
 
@@ -59,6 +58,10 @@ let toastTimer;
 const numberFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
 
 function formatNumber(value) { return numberFormat.format(number(value)); }
+function formatSignedNumber(value) {
+  const num = number(value);
+  return num > 0 ? `+${formatNumber(num)}` : num < 0 ? `−${formatNumber(Math.abs(num))}` : "0";
+}
 function formatMoney(cents, withSign = false, currency = "HK$") {
   const rounded = Math.round(number(cents));
   const absolute = Math.abs(rounded);
@@ -99,6 +102,7 @@ function playerRow(player, index) {
     <div class="player-name"><input class="name-input" type="text" maxlength="40" aria-label="玩家 ${index + 1} 名稱" placeholder="玩家名稱"></div>
     <div class="initial-field"><label for="initial-${index}">初始籌碼</label><input class="initial-input" id="initial-${index}" type="number" min="0" step="any" inputmode="decimal" aria-label="玩家 ${index + 1} 初始籌碼"></div>
     <div class="final-field"><label for="final-${index}">最終籌碼</label><input class="final-input" id="final-${index}" type="number" min="0" step="any" inputmode="decimal" placeholder="未輸入" aria-label="玩家 ${index + 1} 最終籌碼"></div>
+    <div class="player-chip-pnl neutral">—</div>
     <div class="player-pnl neutral">—</div>
     <button class="remove-player" type="button" data-action="remove" aria-label="刪除玩家 ${index + 1}" title="刪除玩家">×</button>`;
   row.querySelector(".name-input").value = player.name;
@@ -134,30 +138,21 @@ function updateAll() {
     const finalInput = row.querySelector(".final-input");
     if (document.activeElement !== initialInput) initialInput.value = String(player.initialChips);
     if (document.activeElement !== finalInput) finalInput.value = player.finalChips === null ? "" : String(player.finalChips);
+    const chipPnl = row.querySelector(".player-chip-pnl");
+    chipPnl.textContent = player.chipPnl === null ? "—" : formatSignedNumber(player.chipPnl);
+    setTone(chipPnl, player.chipPnl === null ? 0 : player.chipPnl);
     const pnl = row.querySelector(".player-pnl");
     pnl.textContent = player.pnlCents === null ? "—" : formatMoney(player.pnlCents, true);
     setTone(pnl, player.pnlCents === null ? 0 : player.pnlCents);
   });
 
-  elements.playerCount.textContent = state.players.length ? `${state.players.length} 位玩家 · 逐個剔已搞掂` : "未有任何玩家";
+  elements.playerCount.textContent = state.players.length ? `${state.players.length} 位玩家，逐個剔已搞掂` : "未有任何玩家";
   elements.progressBadge.textContent = `${calculation.filledCount} / ${state.players.length} 已填`;
   elements.settingsRate.textContent = `${formatNumber(state.baseChips)} 籌碼＝${formatMoney(state.baseCashCents)}`;
-  elements.totalInitial.textContent = formatNumber(calculation.totalInitialChips);
-  elements.totalFinal.textContent = formatNumber(calculation.totalFinalChips);
+  elements.totalChipPnl.textContent = formatSignedNumber(calculation.totalChipPnl);
+  setTone(elements.totalChipPnl, calculation.totalChipPnl);
   elements.totalPnl.textContent = formatMoney(calculation.totalPnlCents, true);
   setTone(elements.totalPnl, calculation.totalPnlCents);
-
-  if (!state.players.length) {
-    elements.chipBalance.textContent = "未開始點碼";
-    elements.cashBalance.textContent = "等待玩家";
-  } else if (!calculation.allFilled) {
-    elements.chipBalance.textContent = `已填 ${calculation.filledCount} / ${state.players.length} 人`;
-    elements.cashBalance.textContent = "只計已填玩家";
-  } else {
-    const difference = calculation.chipDifference;
-    elements.chipBalance.textContent = difference === 0 ? "籌碼已平數" : `籌碼差額 ${difference > 0 ? "+" : "−"}${formatNumber(Math.abs(difference))}`;
-    elements.cashBalance.textContent = calculation.totalPnlCents === 0 ? "現金已平數" : "總額未歸零，請核對";
-  }
   elements.copy.disabled = !calculation.canReport;
   elements.share.disabled = !calculation.canReport;
   elements.saveHistory.disabled = !calculation.canReport;
